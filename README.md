@@ -2,7 +2,7 @@
 
 ![Stream Deck XL with blue backlight showing through its blank keys](assets/stream-deck-xl.png)
 
-DeckSleep is a Windows tray app that disables your selected Elgato Stream Decks when you lock your PC and re-enables them when you unlock it. You can control one deck or several at once, including a mix of [supported USB models](#hardware-recognition).
+Even when your Stream Deck displays a completely black screen, its backlight can still glow in a dark room. DeckSleep is a lightweight Windows tray app that automatically disables your Stream Deck when you lock your PC and re-enables it when you unlock, letting your Stream Deck go completely dark when you're away.
 
 ## Install or upgrade
 
