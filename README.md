@@ -5,7 +5,7 @@ DeckSleep turns off an Elgato Stream Deck XL when you lock Windows and turns it 
 ## Install
 
 1. Connect one Stream Deck XL (USB VID 0FD9, PID 008F). Other models, including the Pedal, are ignored.
-2. Run [DeckSleep.exe](../../releases/latest/download/DeckSleep.exe) from your usual Windows account. Approve the administrator prompt using the same account. The executable is unsigned.
+2. Run [DeckSleep.exe](https://github.com/mattbuford/DeckSleep/releases/latest/download/DeckSleep.exe) from your usual Windows account. Approve the administrator prompt using the same account. The executable is unsigned.
 3. Find the grid icon in the notification area, possibly under hidden icons. Right-click for status, Turn off, Turn on, Restart, automatic switching, startup and Exit.
 4. Press Win+L and check the backlight. Unlock and confirm your profiles return. The Elgato software may take a moment to reconnect.
 
