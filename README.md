@@ -1,36 +1,50 @@
 # DeckSleep
 
-DeckSleep turns off an Elgato Stream Deck XL when you lock Windows and turns it back on when you unlock. It disables the Windows device, which extinguishes the backlight on the tested XL. It doesn't guarantee that the USB port loses electrical power.
+A Windows tray app that disables selected USB Stream Decks on lock and enables them on unlock. This extinguishes the backlight on the tested XL 2022. Backlight behavior depends on hardware and firmware. USB voltage may remain present.
 
-## Install
+## Install or upgrade
 
-1. Connect one Stream Deck XL (USB VID 0FD9, PID 008F). Other models, including the Pedal, are ignored.
-2. Run [DeckSleep.exe](https://github.com/mattbuford/DeckSleep/releases/latest/download/DeckSleep.exe) from your usual Windows account. Approve the administrator prompt using the same account. The executable is unsigned.
-3. Find the grid icon in the notification area, possibly under hidden icons. Right-click for status, Turn off, Turn on, Restart, automatic switching, startup and Exit.
-4. Press Win+L and check the backlight. Unlock and confirm your profiles return. The Elgato software may take a moment to reconnect.
+1. Download [DeckSleep.exe](https://github.com/mattbuford/DeckSleep/releases/latest/download/DeckSleep.exe) on Windows 11 x64. The binary is unsigned. Exit any previous version from its tray menu.
+2. Run the download from your normal account. On a fresh installation all supported connected decks are selected. Approve Windows elevation using the same account to register their controls. You can also install with no decks attached.
+3. Right-click the grid icon in the notification area and open **Devices**. Each entry shows the model, USB instance suffix and current status. Check the decks you want to control. Version 1.0 upgrades retain the XL pairing, startup and automatic switching preferences.
+4. Check **Turn off on lock and restore on unlock**, press Win+L and unlock to test your hardware. Allow a moment for Elgato profiles to reconnect.
 
-Designed for a single user on Windows 11 x64 with .NET Framework 4.8, Windows Management Instrumentation and Task Scheduler. Install from a local drive. Exit the existing tray instance before installing an update.
+## Using multiple decks
 
-## Operation
+Turn off, Turn on and Restart apply to every checked, connected deck. Restart requests a Windows device restart. Unchecking a connected deck that DeckSleep sees as disabled requests that it turn back on. Exit stops automatic switching and leaves the current state unchanged.
 
-The tray app subscribes to Windows session lock and unlock notifications. It must be running for automatic switching. Status is refreshed when opening the menu and briefly after operations. Restart uses Windows device restart. Exit leaves the current device state unchanged.
+Windows USB change notifications refresh the list. Reopen Devices after plugging in a deck. New devices stay unchecked until selected. First selection requests one administrator approval per new device. Reconnecting a paired device with the same Windows instance ID reuses its tasks. Disconnected paired devices remain in the menu. With automatic switching enabled, a selected device reconnecting during lock is disabled and a disabled one returning while unlocked is enabled.
 
-Setup copies the tray app to `%LOCALAPPDATA%\DeckSleep` and stores the paired instance ID and preferences in `HKCU\Software\DeckSleep`. Start with Windows controls the DeckSleep value under the current user's Run key.
+## Hardware recognition
 
-Three tasks named `DeckSleep XL - enable`, `DeckSleep XL - disable` and `DeckSleep XL - restart` run as SYSTEM. The installing account receives read and execute permissions. Each action invokes Windows System32 pnputil.exe with a fixed verb and a validated local device ID. No elevated action runs the tray executable or reads a user-editable script. The enable task also runs at boot for recovery, independently of tray settings. No network access is needed.
+Only physical USB device IDs for vendor 0FD9 with the following product IDs are accepted. Pedals (0086), other Elgato peripherals, unknown devices, child interfaces, network and virtual decks are excluded.
+
+| Model | Product IDs |
+| --- | --- |
+| Original, 2019 | 0060, 006D |
+| MK.2, Scissor | 0080, 00A5 |
+| Mini, Mini MK.2, Discord | 0063, 0090, 00B3 |
+| XL, XL 2022 | 006C, 008F |
+| +, + XL | 0084, 00C6 |
+| Neo, Studio | 009A, 00AA |
+| Modules 6, 15 / MK.2 revision, 32 | 00B8, 00B9, 00BA |
+
+IDs were checked against [Elgato HID documentation](https://docs.elgato.com/streamdeck/hid/) and [python-elgato-streamdeck](https://github.com/abcminiuser/python-elgato-streamdeck/blob/master/src/StreamDeck/ProductIDs.py). Physical testing covered the XL 008F and Pedal exclusion. Other IDs and multiple decks were tested in simulation.
+
+## Permissions and recovery
+
+The app uses .NET Framework 4.8, Windows session events, Configuration Manager and Task Scheduler. It runs locally without network access. Intended for a single Windows user. The tray runs from %LOCALAPPDATA%\DeckSleep. Preferences and instance IDs stay under HKCU\Software\DeckSleep. Start with Windows controls the DeckSleep entry in the current user's Run key.
+
+Each paired device has three SYSTEM tasks with fixed pnputil.exe commands for its instance ID. The installing user gets read and execute access. Task names use a device hash, except for the original DeckSleep XL tasks retained on upgrade. For recovery, the enable task runs at boot for every paired device even if unchecked or automatic switching is off. If needed, run its enable task from Task Scheduler or enable the deck in Device Manager.
 
 ## Build and test
 
-Run `build.cmd` from the source checkout. This uses the x64 .NET Framework compiler bundled with Windows. No package restore is required.
+Run build.cmd to compile with the included Windows x64 .NET Framework compiler. Run test.cmd for simulated tests without making hardware changes. For a live check after installation, the following PowerShell command briefly disables all selected connected decks, verifies Windows problem code 22, and enables them again. Exit code 0 means success. This does not lock Windows.
 
-From PowerShell in the build directory, run the following after installation to test the two tasks. This briefly disables the XL, verifies Windows reports problem code 22, then enables it and checks that it started. Exit code 0 indicates success. This test does not lock Windows.
-
-```powershell
+~~~powershell
 (Start-Process .\DeckSleep.exe -ArgumentList /test -Wait -PassThru).ExitCode
-```
+~~~
 
-## Remove
+## Uninstall
 
-Exit from the tray menu. From the directory containing the original download or build, run `DeckSleep.exe /uninstall` in Command Prompt. Approve removal of the tasks. This requests device enablement, removes startup and settings, and deletes the installed copy when run from another location. You can delete the original download afterward.
-
-If recovery is needed, run the enable task from Task Scheduler or enable the XL in Device Manager. Reinstall to pair a replacement XL.
+Exit the tray app and run DeckSleep.exe /uninstall in Command Prompt from the original download directory. Approve task removal. This requests enablement of disabled paired devices, removes registered tasks, settings and startup, and deletes the installed copy when run from another location.
