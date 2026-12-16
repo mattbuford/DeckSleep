@@ -1,5 +1,7 @@
 # DeckSleep
 
+![Stream Deck XL with blue backlight showing through its blank keys](assets/stream-deck-xl.png)
+
 A Windows tray app that disables selected USB Stream Decks on lock and enables them on unlock. This extinguishes the backlight on the tested XL 2022. Backlight behavior depends on hardware and firmware. USB voltage may remain present.
 
 ## Install or upgrade
